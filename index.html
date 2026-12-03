@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrateMuse for Mac: sets that flow</title>
+<meta name="description" content="CrateMuse scores every transition in your DJ set by key, tempo, energy and genre, then puts your tracks in the order that mixes best.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CrateMuse for Mac: sets that flow">
+<meta property="og:description" content="Scores every transition in your DJ set by key, tempo, energy and genre, then puts your tracks in the order that mixes best.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fff; --bg2: #f5f5f7; --text: #1d1d1f; --text2: #6e6e73; --hair: rgba(0,0,0,.08);
+  --accent: #0071e3; --accent-hi: #0077ed; --link: #0066cc;
+  --green: #34c759; --green-t: #248a3d; --orange: #ff9500; --orange-t: #c93400; --red: #ff3b30; --red-t: #d70015;
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.47 var(--font); letter-spacing: -.022em; -webkit-font-smoothing: antialiased; }
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid rgba(0,113,227,.5); outline-offset: 2px; border-radius: 6px; }
+h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 10; height: 52px; background: rgba(255,255,255,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hair); }
+.nav-in { max-width: 1024px; height: 100%; margin: 0 auto; padding: 0 22px; display: flex; align-items: center; gap: 28px; }
+.wordmark { font-size: 21px; font-weight: 600; letter-spacing: -.02em; color: var(--text); margin-right: auto; }
+.wordmark:hover { text-decoration: none; }
+.nav { transition: background-color 200ms ease, border-color 200ms ease; }
+.nav.on-dark { background: rgba(22,22,23,.8); border-color: rgba(255,255,255,.12); }
+.nav.on-dark .wordmark, .nav.on-dark a.link { color: #f5f5f7; }
+.nav a.link { font-size: 12px; color: var(--text); opacity: .8; letter-spacing: -.01em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 980px; background: var(--accent); color: #fff; font: 400 17px/1 var(--font); letter-spacing: -.022em; padding: 12px 22px; min-height: 44px; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+.btn:hover { background: var(--accent-hi); text-decoration: none; }
+.btn:active { transform: scale(.97); }
+.btn.small { font-size: 12px; padding: 4px 11px; min-height: 0; height: 24px; }
+
+/* hero */
+.hero { text-align: center; padding: 88px 22px 0; }
+.hero .name { font-size: 24px; font-weight: 600; letter-spacing: .004em; margin-bottom: 6px; }
+.hero h1 { font-size: clamp(48px, 8vw, 88px); line-height: 1.05; letter-spacing: -.015em; }
+.hero .sub { max-width: 640px; margin: 20px auto 0; font-size: 21px; line-height: 1.38; color: var(--text2); letter-spacing: .011em; }
+.hero .ctas { margin-top: 32px; display: flex; gap: 28px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.hero .req { margin-top: 14px; font-size: 12px; color: var(--text2); letter-spacing: -.01em; }
+
+/* demo window */
+.window { border-radius: 12px; background: #fff; box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 22px 70px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.06); overflow: hidden; text-align: left; }
+.chrome { height: 52px; display: flex; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid var(--hair); background: #fbfbfd; }
+.lights { display: flex; gap: 8px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.12); }
+.lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+.title { display: flex; flex-direction: column; line-height: 1.2; margin-left: 8px; }
+.title b { font-size: 13px; font-weight: 600; letter-spacing: -.01em; }
+.title span { font-size: 11px; color: var(--text2); letter-spacing: 0; }
+.seg { margin: 0 auto; display: flex; background: rgba(0,0,0,.05); border-radius: 8px; padding: 2px; font-size: 12px; }
+.seg span { padding: 3px 14px; border-radius: 6px; color: var(--text2); }
+.seg span.on { color: var(--text); }
+.smooth-btn { font-size: 13px; padding: 0 14px; height: 30px; min-height: 0; min-width: 112px; }
+.smooth-btn .lbl { display: inline-block; transition: filter 200ms ease, opacity 200ms ease; }
+.swap { filter: blur(2px); opacity: 0; }
+
+.win-body { padding: 20px 24px 8px; }
+.chart-row { display: grid; grid-template-columns: 1fr 168px; gap: 24px; align-items: start; }
+.chart-row h3 { font-size: 15px; letter-spacing: -.01em; }
+.chart-row .hint { font-size: 12px; color: var(--text2); margin-top: 2px; letter-spacing: -.005em; }
+#tchart { display: block; width: 100%; height: auto; margin-top: 8px; overflow: visible; }
+.gridline { stroke: rgba(0,0,0,.07); }
+.target { fill: none; stroke: #aeaeb2; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.energy { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+.pt { fill: #fff; stroke: var(--accent); stroke-width: 2; }
+.seam { transition: fill 300ms ease, stroke 300ms ease; }
+.seam.smooth { fill: var(--green); stroke: var(--green); }
+.seam.workable { fill: var(--orange); stroke: var(--orange); }
+.seam.rough { fill: #fff; stroke: var(--red); stroke-width: 2; }
+.score { text-align: right; padding-top: 2px; }
+.score .k { font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: .02em; }
+.score .num { display: block; font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.score .counts { display: grid; gap: 4px; margin-top: 12px; font-size: 12px; color: var(--text2); }
+.score .counts span { display: flex; justify-content: flex-end; align-items: center; gap: 6px; transition: filter 200ms ease, opacity 200ms ease; }
+.score .counts b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot.none { visibility: hidden; }
+.dot.smooth { background: var(--green); } .dot.workable { background: var(--orange); } .dot.rough { box-shadow: inset 0 0 0 2px var(--red); }
+
+.list { position: relative; margin-top: 16px; border-top: 1px solid var(--hair); }
+.lhead, .row { display: grid; grid-template-columns: 28px minmax(0, 1.6fr) 56px 52px 72px minmax(0, 1.9fr) 36px; gap: 12px; align-items: center; padding: 0 8px; }
+.lhead { height: 32px; font-size: 11px; color: var(--text2); border-bottom: 1px solid var(--hair); }
+.lhead .r, .row .r { text-align: right; }
+.rows { position: relative; height: calc(12 * 40px); }
+.row { position: absolute; left: 0; right: 0; height: 40px; border-bottom: 1px solid var(--hair); background: #fff; }
+.row .n { font-size: 12px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.row .t { min-width: 0; line-height: 1.25; }
+.row .t b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t span { display: block; font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .bpm { font-size: 13px; font-variant-numeric: tabular-nums; }
+.key { justify-self: start; font-size: 11px; font-weight: 600; background: var(--bg2); border-radius: 5px; padding: 3px 6px; font-variant-numeric: tabular-nums; }
+.ebar { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.ebar i { position: relative; width: 40px; height: 4px; border-radius: 2px; background: rgba(0,0,0,.08); overflow: hidden; }
+.ebar i::after { content: ""; position: absolute; inset: 0; width: calc(var(--e) * 10%); background: var(--accent); border-radius: 2px; }
+.into { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); min-width: 0; transition: filter 200ms ease, opacity 200ms ease; }
+.into span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.into.rough span { color: var(--red-t); }
+.row .sc { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; transition: filter 200ms ease, opacity 200ms ease; }
+.sc.rough { color: var(--red-t); } .sc.workable { color: var(--orange-t); } .sc.smooth { color: var(--text2); font-weight: 400; }
+
+/* tour: the app window, moved and changed by scroll */
+.tour { --ww: 1080px; --wh: 660px; position: relative; height: 720vh; padding: 0; margin-top: 0; }
+.tour-stick { position: sticky; top: 52px; height: calc(100vh - 52px); overflow: hidden; }
+.tour-rig { position: absolute; inset: 0; perspective: 2400px; }
+.tour .window { position: absolute; left: 50%; top: 50%; width: var(--ww); height: var(--wh); margin: calc(var(--wh) / -2) 0 0 calc(var(--ww) / -2); will-change: transform; }
+.views { position: absolute; top: 52px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+.view { position: absolute; inset: 0; opacity: 0; filter: blur(6px); transform: scale(.985); transition: opacity 300ms ease, filter 300ms ease, transform 300ms var(--ease-out); }
+.view.on { opacity: 1; filter: none; transform: none; }
+.v-arc { padding: 18px 24px 0; }
+.seg { position: relative; } .seg span { position: relative; z-index: 1; transition: color 200ms ease; }
+.seg .pill { position: absolute; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.12); transition: transform 240ms var(--ease-out), width 240ms var(--ease-out); }
+.smooth-btn.press { transform: scale(.97); }
+.v-keys { display: grid; grid-template-columns: 1fr 280px; grid-template-rows: 100%; gap: 28px; padding: 16px 40px; }
+#twheel { display: block; width: 100%; height: 100%; overflow: visible; }
+.tcell { fill: #f5f5f7; stroke: #fff; stroke-width: 3; } .tcell.used { fill: #e8e8ed; }
+.tclbl { font: 600 12px var(--font); fill: #86868b; text-anchor: middle; dominant-baseline: central; }
+.tmv { fill: none; stroke-width: 3.5; stroke-linecap: round; } .tmv.smooth { stroke: var(--accent); } .tmv.workable { stroke: var(--orange); } .tmv.rough { stroke: var(--red); }
+.tnode { fill: #fff; stroke: #1d1d1f; stroke-width: 2; }
+.kside { align-self: center; }
+.kside .stat { font-size: 56px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.kside .statl { margin-top: 6px; font-size: 13px; color: var(--text2); }
+.kmoves { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 6px; font-size: 12px; }
+.kmoves li { display: flex; align-items: center; gap: 6px; opacity: .2; transition: opacity 200ms ease; }
+.kmoves li.on { opacity: 1; }
+.kmoves em { font-style: normal; color: var(--text2); }
+.kmoves .kt { margin-left: auto; color: var(--text2); }
+.v-flow { background: var(--bg2); padding: 22px 48px 0; }
+.fl-h { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.fgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 34px; }
+.tcard { position: relative; background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: box-shadow 200ms ease; }
+.tcard b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.tcard div { margin-top: 2px; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tcard > span:not(.badge) { font-size: 11px; color: var(--text2); }
+.tcard .badge { position: absolute; right: -17px; top: 50%; transform: translate(50%, -50%); margin: 0; }
+.tcard.hl { box-shadow: 0 0 0 2px var(--accent), 0 8px 24px rgba(0,113,227,.18); }
+.tpbar { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; display: grid; grid-template-columns: 40px 1fr 230px; gap: 20px; align-items: center; padding: 0 24px; background: rgba(251,251,253,.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-top: 1px solid var(--hair); transform: translateY(100%); }
+.tplay { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.tplay svg { width: 14px; height: 14px; }
+.tws { display: grid; gap: 8px; }
+.tw { position: relative; height: 32px; }
+.tw .b, .tw .l { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; }
+.tw i { flex: 1; border-radius: 1px; background: #d1d1d6; }
+.tw .l i { background: var(--accent); }
+.tw .l { clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0); }
+.tph { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--text); left: calc(var(--p, 0) * 100%); }
+.tmeta { display: grid; gap: 2px; font-size: 12px; color: var(--text2); line-height: 1.35; }
+.tmeta b { color: var(--text); font-weight: 500; font-size: 13px; }
+#tclock { font-variant-numeric: tabular-nums; }
+.cap { position: absolute; top: 50%; width: min(380px, 30%); opacity: 0; filter: blur(4px); transform: translateY(calc(-50% + 10px)); transition: opacity 300ms ease, filter 300ms ease, transform 300ms var(--ease-out); pointer-events: none; }
+.cap.r { right: max(22px, calc(50% - 680px)); } .cap.l { left: max(22px, calc(50% - 680px)); }
+.cap.on { opacity: 1; filter: none; transform: translateY(-50%); }
+.cap h2 { font-size: clamp(30px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -.005em; }
+.cap p { margin: 12px 0 0; font-size: 19px; line-height: 1.42; color: var(--text2); }
+
+/* sections */
+section { padding: 120px 22px; }
+.alt { background: var(--bg2); }
+.wrap { max-width: 980px; margin: 0 auto; }
+.head { text-align: center; max-width: 720px; margin: 0 auto; }
+.head h2 { font-size: clamp(36px, 5.2vw, 56px); line-height: 1.07; letter-spacing: -.005em; }
+.head p { margin: 16px auto 0; font-size: 21px; line-height: 1.38; color: var(--text2); letter-spacing: .011em; }
+
+.weights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; margin-top: 64px; }
+.weights .bar { height: 6px; border-radius: 3px; background: rgba(0,0,0,.08); overflow: hidden; margin-bottom: 18px; }
+.weights .bar i { display: block; height: 100%; width: calc(var(--w) / 40 * 100%); background: var(--accent); border-radius: 3px; }
+.weights h3 { font-size: 21px; letter-spacing: .011em; display: flex; justify-content: space-between; align-items: baseline; }
+.weights h3 span { font-size: 17px; font-weight: 400; color: var(--text2); font-variant-numeric: tabular-nums; }
+.weights p { margin: 8px 0 0; font-size: 14px; line-height: 1.43; color: var(--text2); letter-spacing: -.016em; }
+
+.ruler { margin-top: 80px; background: #fff; border-radius: 18px; padding: 32px 32px 28px; }
+.ruler .track { position: relative; height: 10px; border-radius: 5px; display: grid; grid-template-columns: 60fr 20fr 20fr; gap: 3px; margin-top: 64px; }
+.ruler .track i { border-radius: 5px; } .ruler .track i:nth-child(1) { background: rgba(255,59,48,.22); } .ruler .track i:nth-child(2) { background: rgba(255,149,0,.28); } .ruler .track i:nth-child(3) { background: rgba(52,199,89,.32); }
+.ruler .zones { display: grid; grid-template-columns: 60fr 20fr 20fr; gap: 3px; margin-top: 12px; font-size: 14px; }
+.ruler .zones b { display: block; font-weight: 600; }
+.ruler .zones span { color: var(--text2); font-size: 12px; }
+.pin { position: absolute; bottom: 18px; transform: translateX(-50%); text-align: center; white-space: nowrap; font-size: 12px; color: var(--text2); line-height: 1.3; }
+.pin b { display: block; font-size: 24px; font-weight: 600; color: var(--text); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pin::after { content: ""; display: block; width: 1px; height: 12px; margin: 6px auto 0; background: var(--text2); }
+.pin.end { transform: translateX(-100%); text-align: right; } .pin.end::after { margin-right: 0; }
+.pin.start { transform: translateX(-8px); text-align: left; } .pin.start::after { margin-left: 8px; }
+
+.shot { margin: 56px auto 0; max-width: 1080px; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 30px 80px rgba(0,0,0,.18); }
+
+.tile { background: var(--bg2); border-radius: 28px; padding: 40px 40px 36px; display: flex; flex-direction: column; min-height: 460px; }
+.tile h3 { font-size: 28px; line-height: 1.14; letter-spacing: .007em; }
+.tile p { margin: 10px 0 0; color: var(--text2); max-width: 400px; }
+.tile .art { margin-top: auto; padding-top: 40px; }
+
+.cards { display: flex; align-items: center; }
+.card { flex: 1; background: #fff; border-radius: 12px; padding: 12px 12px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); min-width: 0; }
+.card b { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.card div { font-size: 12px; font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card span { font-size: 11px; color: var(--text2); }
+.badge { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; background: #fff; border-radius: 10px; padding: 2px 7px; margin: 0 -4px; z-index: 1; box-shadow: 0 0 0 1px var(--hair); font-variant-numeric: tabular-nums; }
+.badge .dot { width: 6px; height: 6px; }
+.gap { flex: 1; border: 1.5px dashed rgba(0,113,227,.5); border-radius: 12px; height: 74px; display: grid; place-items: center; font-size: 12px; color: var(--accent); background: rgba(0,113,227,.04); }
+.rec { margin-top: 14px; background: #fff; border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.08); width: 72%; margin-left: auto; margin-right: 8%; }
+.rec .t { flex: 1; min-width: 0; font-size: 12px; line-height: 1.3; } .rec .t b { display: block; font-weight: 500; } .rec .t span { color: var(--text2); font-size: 11px; }
+.rec .fit { font-size: 11px; color: var(--green-t); font-weight: 600; }
+
+
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 64px; }
+.three svg { width: 36px; height: 36px; color: var(--accent); }
+.three h3 { font-size: 21px; margin-top: 14px; letter-spacing: .011em; }
+.three p { margin: 8px 0 0; color: var(--text2); font-size: 17px; }
+
+.final { text-align: center; padding: 140px 22px 120px; }
+.final h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.06; letter-spacing: -.01em; }
+.final .btn { margin-top: 32px; }
+.final .req { margin-top: 14px; font-size: 12px; color: var(--text2); }
+footer { border-top: 1px solid var(--hair); padding: 20px 22px 40px; font-size: 12px; color: var(--text2); }
+footer .wrap { display: flex; justify-content: space-between; }
+
+.tile.wide { margin-top: 140px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; padding: 56px; min-height: 0; }
+.tile.wide .art { margin: 0; padding: 0; }
+@supports (animation-timeline: view()) {
+  .shot img { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  @keyframes rise { from { transform: perspective(1600px) rotateX(14deg) scale(.9); } to { transform: none; } }
+}
+
+/* dark band: same tokens as the app's dark appearance */
+.dark { color-scheme: dark; --bg: #000; --bg2: #161617; --bg3: #1d1d1f; --text: #f5f5f7; --text2: #86868b; --hair: rgba(255,255,255,.12); --link: #2997ff; --green: #30d158; --orange: #ff9f0a; --red: #ff453a; background: var(--bg); color: var(--text); }
+/* hear */
+.hear { background: var(--bg2); }
+.console { max-width: 1080px; margin: 72px auto 0; background: #000; border-radius: 28px; padding: 40px 44px 36px; box-shadow: 0 0 0 1px var(--hair); }
+.lane { display: grid; grid-template-columns: 40px 1fr 220px; gap: 20px; align-items: center; }
+.lane + .lane { margin-top: 18px; }
+.lane .lab { font-size: 12px; color: var(--text2); }
+.lane .trk { font-size: 13px; color: var(--text2); line-height: 1.35; }
+.lane .trk b { display: block; color: var(--text); font-size: 15px; font-weight: 500; }
+.waves { position: relative; }
+.wave { position: relative; height: 64px; }
+.wave .bars, .wave .lit { position: absolute; inset: 0; display: flex; align-items: center; gap: 2px; }
+.wave i { flex: 1; border-radius: 1px; background: #3a3a3c; }
+.wave .lit i { background: var(--link); }
+.wave .lit { clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0); }
+.wave.out .lit { opacity: calc(1 - max(0, var(--q, 0) - .5) * 1.6); }
+.overlap { position: absolute; top: -10px; bottom: -10px; left: 50%; right: 0; border-radius: 10px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); pointer-events: none; }
+.ph { position: absolute; top: -14px; bottom: -14px; width: 2px; border-radius: 1px; background: #fff; left: calc(var(--x, 0) * 100%); }
+.transport { display: flex; align-items: center; gap: 18px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--hair); }
+.play { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 200ms ease; }
+.play:hover { background: var(--accent-hi); } .play:active { transform: scale(.94); }
+.play svg { width: 18px; height: 18px; }
+.transport .meta { font-size: 14px; color: var(--text2); line-height: 1.4; }
+.transport .meta b { color: var(--text); font-weight: 500; }
+.transport .clock { margin-left: auto; font-size: 14px; color: var(--text2); font-variant-numeric: tabular-nums; }
+.xf { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text2); }
+.xf .rail { position: relative; width: 120px; height: 4px; border-radius: 2px; background: #3a3a3c; }
+.xf .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #f5f5f7; left: calc(var(--q, 0) * 100%); box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+
+/* keys */
+.segc { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; background: var(--bg3); border-radius: 980px; padding: 3px; margin-top: 40px; }
+.segc button { position: relative; z-index: 1; border: 0; background: none; color: var(--text2); font: 500 14px var(--font); padding: 8px 22px; border-radius: 980px; cursor: pointer; transition: color 200ms ease; min-height: 36px; }
+.segc button[aria-pressed="true"] { color: #000; }
+.segc .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 980px; background: var(--text); transition: transform 240ms var(--ease-out); }
+.segc[data-v="after"] .pill { transform: translateX(100%); }
+.wheelwrap { display: grid; grid-template-columns: 1fr 300px; gap: 56px; align-items: center; max-width: 1000px; margin: 56px auto 0; }
+#wheel { width: 100%; max-width: 560px; height: auto; display: block; justify-self: end; overflow: visible; }
+.cell { fill: #1c1c1e; stroke: #000; stroke-width: 3; transition: fill 300ms ease; }
+.cell.used { fill: #2c2c2e; }
+.clbl { font: 600 12px var(--font); fill: #8e8e93; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.mv { fill: none; stroke-width: 3; stroke-linecap: round; }
+.mv.smooth { stroke: var(--link); } .mv.workable { stroke: var(--orange); } .mv.rough { stroke: var(--red); }
+.node { fill: #000; stroke: #f5f5f7; stroke-width: 2; }
+.wheelside .stat { font-size: 64px; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; transition: opacity 200ms ease, filter 200ms ease; }
+.wheelside .statl { color: var(--text2); margin-top: 6px; transition: opacity 200ms ease, filter 200ms ease; }
+.wheelside ol { margin: 32px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--text2); display: grid; gap: 10px; }
+.wheelside li { display: flex; gap: 10px; align-items: baseline; }
+.wheelside li i { width: 18px; height: 3px; border-radius: 2px; flex: none; transform: translateY(-3px); }
+
+
+@media (max-width: 860px) {
+  .weights, .three { grid-template-columns: 1fr 1fr; } .tile.wide { grid-template-columns: 1fr; gap: 32px; padding: 40px 28px; }
+  .nav a.link { display: none; }
+  .tour { --ww: 720px; --wh: 600px; } .tour-rig { bottom: 40%; }
+  .cap, .cap.l, .cap.r { top: calc(60% + 8px); left: 22px; right: 22px; width: auto; text-align: center; transform: translateY(10px); }
+  .cap.on { transform: none; } .cap h2 { font-size: 28px; } .cap p { font-size: 16px; }
+  .v-keys { grid-template-columns: 1fr 220px; padding: 16px 24px; }
+  .lane { grid-template-columns: 32px 1fr; } .lane .trk { grid-column: 2; } .wave .bars, .wave .lit { gap: 1px; }
+  .transport { flex-wrap: wrap; } .transport .meta { flex: 1 1 200px; } .xf { display: none; } .transport .clock { margin-left: 70px; }
+  .console { padding: 28px 20px; }
+  .wheelwrap { grid-template-columns: 1fr; } #wheel { justify-self: center; }
+}
+@media (max-width: 560px) { .weights, .three { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .row, .segc .pill { transition-duration: 0ms; } .shot img { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <div class="nav-in">
+    <a class="wordmark" href="#top">CrateMuse</a>
+    <a class="link" href="#demo">Overview</a>
+    <a class="link" href="#scoring">How scoring works</a>
+    <a class="link" href="#keys">Keys</a>
+    <a class="link" href="#hear">Preview</a>
+    <a class="btn small" href="#download" data-download>Download</a>
+  </div>
+</nav>
+
+<main id="top">
+  <header class="hero">
+    <div class="name">CrateMuse</div>
+    <h1>Sets that flow.</h1>
+    <p class="sub">Scores every transition in your set by key, tempo, energy and genre, then puts your tracks in the order that mixes best.</p>
+    <div class="ctas"><a class="btn" href="#download" data-download>Download for Mac</a><a href="#demo">Watch it fix a set</a></div>
+    <div class="req">Free beta, version 0.2. Requires macOS 15 or later.</div>
+  </header>
+
+  <section class="tour" id="demo" aria-label="Smooth Set, step by step">
+    <div class="tour-stick">
+      <div class="tour-rig">
+        <div class="window" id="win" role="group" aria-label="The app, changing as you scroll">
+          <div class="chrome">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="title"><b>Friday — Warehouse</b><span>12 tracks, 1:17:45, 118–129 BPM</span></div>
+            <div class="seg" id="tseg" aria-hidden="true"><i class="pill"></i><span data-v="arc">Arc</span><span data-v="keys">Keys</span><span>Vibe</span><span data-v="flow">Flow</span></div>
+            <button class="btn smooth-btn" id="smoothBtn" aria-pressed="false"><span class="lbl">Smooth Set</span></button>
+          </div>
+          <div class="views">
+            <div class="view v-arc" data-v="arc">
+              <div class="chart-row">
+                <div>
+                  <h3>Energy</h3>
+                  <div class="hint">How the set builds. The dashed line is the shape you're aiming for.</div>
+                  <svg id="tchart" viewBox="0 0 720 168" aria-hidden="true"></svg>
+                </div>
+                <div class="score"><span class="k">Flow score</span><span class="num" id="score">61</span><div class="counts" id="counts"></div></div>
+              </div>
+              <div class="list">
+                <div class="lhead"><span>#</span><span>Track</span><span class="hide">BPM</span><span>Key</span><span class="hide">Energy</span><span>Into the next track</span><span class="r">Score</span></div>
+                <div class="rows" id="rows"></div>
+              </div>
+            </div>
+            <div class="view v-keys" data-v="keys">
+              <svg id="twheel" viewBox="-240 -240 480 480" aria-hidden="true"></svg>
+              <div class="kside"><div class="stat">0</div><div class="statl">key clashes, down from 5</div><ol class="kmoves" id="kmoves"></ol></div>
+            </div>
+            <div class="view v-flow" data-v="flow">
+              <div class="fl-h">12 tracks in order. Drag a card to move it.</div>
+              <div class="fgrid" id="fgrid"></div>
+            </div>
+          </div>
+          <div class="tpbar" id="tpbar" aria-hidden="true">
+            <span class="tplay"><svg viewBox="0 0 16 16" fill="currentColor"><path id="tIcon" d="M4 2.5v11l9-5.5z"/></svg></span>
+            <div class="tws"><div class="tw"><div class="b"></div><div class="l"></div><span class="tph"></span></div><div class="tw"><div class="b"></div><div class="l"></div><span class="tph"></span></div></div>
+            <div class="tmeta"><b>Ochre Signal into Night Bus Gospel</b><span>Smooth, 94. Beat-synced at 122 BPM.</span><span id="tclock">0:00 / 0:32</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap"><h2>Imported, it stumbles.</h2><p>Six rough transitions and five key clashes. The energy leaps from 4 to 9, then falls straight back.</p></div>
+      <div class="cap"><h2>Smooth Set tries order after order.</h2><p>Each one is scored seam by seam. It keeps the best, and never hands back a set that's worse than yours.</p></div>
+      <div class="cap"><h2>In order, it flows.</h2><p>Every key move is harmonic, no tempo change tops 3.2%, and the energy builds to a peak before it lands.</p></div>
+      <div class="cap"><h2>Walk the wheel.</h2><p>Keys traces the set on the Camelot wheel. After Smooth Set, every move lands on a neighbour, its relative, or the same key.</p></div>
+      <div class="cap"><h2>Lay it out as cards.</h2><p>Flow shows the set as cards, with the score of every transition between them. Drag a card to try a new order.</p></div>
+      <div class="cap"><h2>Then hear it.</h2><p>Play any transition in the player bar. Both tracks lock to one tempo, so you hear the real blend.</p></div>
+    </div>
+  </section>
+
+  <section class="alt" id="scoring" style="margin-top: 120px">
+    <div class="wrap">
+      <div class="head">
+        <h2>Every transition gets a score.</h2>
+        <p>Four things decide whether two tracks blend. Key counts most, so a good tempo match never hides a clash.</p>
+      </div>
+      <div class="weights">
+        <div style="--w:40"><div class="bar"><i></i></div><h3>Key <span>40</span></h3><p>Neighbours on the Camelot wheel blend. Keys across the wheel clash.</p></div>
+        <div style="--w:30"><div class="bar"><i></i></div><h3>Tempo <span>30</span></h3><p>Within 2% is seamless. Past 6% you're cutting, not blending.</p></div>
+        <div style="--w:20"><div class="bar"><i></i></div><h3>Energy <span>20</span></h3><p>One step is a lift. A jump of three or more needs a breakdown.</p></div>
+        <div style="--w:10"><div class="bar"><i></i></div><h3>Genre <span>10</span></h3><p>Related styles share a groove. Hard switches cost a little.</p></div>
+      </div>
+      <div class="ruler">
+        <div class="track" aria-hidden="true"><i></i><i></i><i></i>
+          <div class="pin start" style="left:10%"><b>10</b>Paper Satellites into Sodium Lights</div>
+          <div class="pin end" style="left:100%"><b>100</b>Iron Choir into Sodium Lights</div>
+        </div>
+        <div class="zones"><div><b>Rough</b><span>Under 60. Clashing keys or a big tempo jump.</span></div><div><b>Workable</b><span>60 to 79. Mix it with care.</span></div><div><b>Smooth</b><span>80 and up. Blend as long as you like.</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="chapter">
+        <div class="head"><h2>See the shape of the night.</h2><p>Arc draws your set's energy against the build you want. Click any mark to see what's wrong with a transition and which tracks in your library would fix it.</p></div>
+        <div class="shot"><img src="assets/arc.webp" width="2160" height="1380" loading="lazy" decoding="async" alt="Arc view: the energy curve of a twelve-track set with rough transitions marked, and the inspector showing a rough transition with bridge tracks"></div>
+      </div>
+      <div class="tile wide">
+        <div>
+          <h3>Drag it into shape.</h3>
+          <p>Flow lays your set out as cards. Drag to reorder, or click the score between two tracks to see what fits in the gap.</p>
+        </div>
+        <div class="art" aria-hidden="true">
+            <div class="cards">
+              <div class="card"><b>9A</b><div>Ochre Signal</div><span>122 BPM</span></div>
+              <span class="badge"><i class="dot smooth"></i>94</span>
+              <div class="card"><b>10A</b><div>Night Bus Gospel</div><span>124 BPM</span></div>
+              <span class="badge"><i class="dot smooth"></i>96</span>
+              <div class="gap">Drop here</div>
+            </div>
+            <div class="rec"><span class="key">10B</span><div class="t"><b>Static Bloom</b><span>Okuno, 125 BPM</span></div><span class="fit">Fits 96</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark" id="keys">
+    <div class="head"><h2>Every key move, on one wheel.</h2><p>Neighbours on the Camelot wheel blend. Lines through the middle clash. Smooth Set walks the wheel one step at a time.</p>
+      <div class="segc" id="seg" data-v="before"><span class="pill"></span><button aria-pressed="true" data-v="before">Imported</button><button aria-pressed="false" data-v="after">After Smooth Set</button></div>
+    </div>
+    <div class="wheelwrap">
+      <svg id="wheel" viewBox="-240 -240 480 480" role="img" aria-label="The set's key journey on the Camelot wheel"></svg>
+      <div class="wheelside">
+        <div class="stat" id="wstat">5</div>
+        <div class="statl" id="wstatl">key clashes in 11 moves</div>
+        <ol>
+          <li><i style="background:var(--link)"></i>Smooth: same key, a neighbour, or its relative.</li>
+          <li><i style="background:var(--orange)"></i>Workable: a two-step boost or a diagonal.</li>
+          <li><i style="background:var(--red)"></i>Rough: anything further. Cut on the one, or bridge it.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="dark hear" id="hear">
+    <div class="head"><h2>Hear the blend first.</h2><p>Press play on any transition. Both tracks lock to the same tempo, so you hear the mix the way the room will.</p></div>
+    <div class="console">
+      <div class="waves" id="waves">
+        <div class="lane"><span class="lab">Out</span><div class="wave out"><div class="bars"></div><div class="lit"></div></div><span class="trk"><b>Ochre Signal</b>Adaeze Moll, 9A, 122 BPM</span></div>
+        <div class="lane"><span class="lab">In</span><div class="wave in"><div class="bars"></div><div class="lit"></div></div><span class="trk"><b>Night Bus Gospel</b>Tamsin Rook, 10A, 124 BPM</span></div>
+      </div>
+      <div class="transport">
+        <button class="play" id="play" aria-label="Preview the blend"><svg viewBox="0 0 16 16" fill="currentColor"><path id="playIcon" d="M4 2.5v11l9-5.5z"/></svg></button>
+        <div class="meta"><b>Smooth, 94.</b> One step up the wheel, +1.6% tempo.<br>Beat-synced at 122 BPM over 32 bars.</div>
+        <div class="xf" aria-hidden="true">Out<span class="rail"><span class="knob"></span></span>In</div>
+        <span class="clock" id="clock">0:00 / 0:32</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="head"><h2>Starts with the music you have.</h2></div>
+      <div class="three">
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9h22M7 18h22M7 27h13"/><circle cx="27" cy="27" r="3"/></svg><h3>Reads your tags</h3><p>BPM, key and energy come straight from your files, including Mixed In Key's.</p></div>
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 18h3M11 12v12M16 7v22M21 13v10M26 9v18M31 16v4"/></svg><h3>Analyzes the rest</h3><p>Untagged tracks are analyzed on your Mac. Your music is never uploaded.</p></div>
+        <div><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="5" width="24" height="26" rx="4"/><path d="M12 13h12M12 19h12M12 25h7"/></svg><h3>Exports a playlist</h3><p>Save the finished order as an M3U8 playlist and load it into your DJ software.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="download">
+    <h2>Play the set you planned.</h2>
+    <a class="btn" href="#download" data-download>Download for Mac</a>
+    <div class="req">Free beta, version 0.2. Requires macOS 15 or later.</div>
+  </section>
+</main>
+<footer><div class="wrap"><span>CrateMuse</span><span>Copyright © 2026</span></div></footer>
+
+<script src="set.js"></script>
+<script>
+// every Download button points here
+const DOWNLOAD_URL = '/downloads/CrateMuse-0.2.dmg';
+if (DOWNLOAD_URL) document.querySelectorAll('[data-download]').forEach((a) => (a.href = DOWNLOAD_URL));
+
+// the glass nav goes dark while a dark section is under it
+const nav = document.querySelector('.nav'), darks = [...document.querySelectorAll('.dark')];
+const navTone = () => nav.classList.toggle('on-dark', darks.some((d) => { const r = d.getBoundingClientRect(); return r.top <= 26 && r.bottom > 26; }));
+addEventListener('scroll', navTone, { passive: true }); navTone();
+
+const { imported, smoothed, target } = SET;
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+/* tour: one app window that moves in 3D and changes state as you scroll */
+{
+  const tour = document.getElementById('demo'), rig = tour.querySelector('.tour-rig'), win = document.getElementById('win');
+  const caps = [...tour.querySelectorAll('.cap')];
+  const clamp = (v) => Math.max(0, Math.min(1, v)), span = (p, a, b) => clamp((p - a) / (b - a)), lerp = (a, b, k) => a + (b - a) * k;
+  // state boundaries in scroll progress; the window sits on alternating sides, facing its caption
+  const BND = [0, 0.16, 0.36, 0.48, 0.64, 0.78, 1], SIDE = [-1, 1, -1, 1, -1, 1];
+  caps.forEach((c, i) => c.classList.add(SIDE[i] < 0 ? 'r' : 'l'));
+  const blurSwap = (node, fn) => { if (reduced) return fn(); node.classList.add('swap'); setTimeout(() => { fn(); node.classList.remove('swap'); }, 200); };
+
+  /* arc view */
+  const svg = document.getElementById('tchart');
+  const X0 = 24, X1 = 696, YT = 10, YB = 128, n = 12;
+  const xs = (i) => X0 + (i * (X1 - X0)) / (n - 1), ys = (e) => YB - (e / 10) * (YB - YT);
+  [0, 5, 10].forEach((v) => el('line', { class: 'gridline', x1: X0, x2: X1, y1: ys(v), y2: ys(v) }, svg));
+  el('defs', {}, svg).innerHTML = '<linearGradient id="tfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0071e3" stop-opacity=".16"/><stop offset="1" stop-color="#0071e3" stop-opacity="0"/></linearGradient>';
+  const area = el('path', { fill: 'url(#tfade)' }, svg);
+  el('path', { class: 'target', d: curve(target.map((e, i) => [xs(i), ys(e)])) }, svg);
+  const line = el('path', { class: 'energy' }, svg);
+  const pts = imported.tracks.map((_, i) => el('circle', { class: 'pt', r: 3.5, cx: xs(i) }, svg));
+  const dots = imported.seams.map((_, i) => el('circle', { class: 'seam', r: 5, cx: (xs(i) + xs(i + 1)) / 2, cy: 152 }, svg));
+
+  const describe = (s) => {
+    const bits = [s.key];
+    if (Math.abs(s.tempoPct) >= 0.5) bits.push((s.tempoPct > 0 ? '+' : '−') + Math.abs(s.tempoPct) + '% tempo');
+    if (s.energy) bits.push('energy ' + (s.energy > 0 ? '+' : '−') + Math.abs(s.energy));
+    return bits.join(', ');
+  };
+  const ROW = 40, rowsEl = document.getElementById('rows'), rows = new Map();
+  const at0 = new Map(imported.tracks.map((t, i) => [t.title, i])), at1 = new Map(smoothed.tracks.map((t, i) => [t.title, i]));
+  imported.tracks.forEach((t) => {
+    const r = document.createElement('div');
+    r.className = 'row';
+    r.innerHTML = '<span class="n"></span><div class="t"><b></b><span></span></div><span class="bpm hide"></span><span class="key"></span><span class="ebar hide"><i></i><em></em></span><div class="into"><i class="dot"></i><span></span></div><span class="sc r"></span>';
+    r.querySelector('.t b').textContent = t.title;
+    r.querySelector('.t span').textContent = t.artist + ', ' + t.genre;
+    r.querySelector('.bpm').textContent = t.bpm;
+    r.querySelector('.key').textContent = t.key;
+    r.querySelector('.ebar').style.setProperty('--e', t.energy);
+    r.querySelector('.ebar em').textContent = t.energy;
+    r.querySelector('.ebar em').style.fontStyle = 'normal';
+    rowsEl.appendChild(r);
+    rows.set(t.title, r);
+  });
+  const scoreEl = document.getElementById('score'), countsEl = document.getElementById('counts');
+  const btn = document.getElementById('smoothBtn'), btnLbl = btn.querySelector('.lbl');
+  function fill(s, animate) {
+    s.tracks.forEach((t, i) => {
+      const r = rows.get(t.title), seam = s.seams[i], into = r.querySelector('.into'), sc = r.querySelector('.sc');
+      const set = () => {
+        r.querySelector('.n').textContent = i + 1;
+        into.className = 'into ' + (seam ? seam.verdict : '');
+        into.querySelector('.dot').className = 'dot ' + (seam ? seam.verdict : 'none');
+        into.querySelector('span').textContent = seam ? describe(seam) : 'End of set';
+        sc.className = 'sc r ' + (seam ? seam.verdict : '');
+        sc.textContent = seam ? seam.score : '';
+      };
+      if (animate) { blurSwap(into, set); blurSwap(sc, () => {}); } else set();
+    });
+    const st = s.stats;
+    const counts = () => { countsEl.innerHTML = '<span><i class="dot smooth"></i><b>' + st.smooth + '</b> smooth</span><span><i class="dot workable"></i><b>' + st.workable + '</b> workable</span><span><i class="dot rough"></i><b>' + st.rough + '</b> rough</span>'; };
+    const label = () => (btnLbl.textContent = s === smoothed ? 'Undo' : 'Smooth Set');
+    if (animate) { blurSwap(countsEl, counts); blurSwap(btnLbl, label); } else { counts(); label(); }
+  }
+  let half = false, lastM = 0;
+  fill(imported, false);
+  function arc(m) {
+    const k = ease.inOut(m);
+    const p2 = imported.tracks.map((t, i) => [xs(i), ys(lerp(t.energy, smoothed.tracks[i].energy, k))]);
+    const d = curve(p2);
+    line.setAttribute('d', d);
+    area.setAttribute('d', d + ' L' + X1 + ',' + YB + ' L' + X0 + ',' + YB + 'Z');
+    pts.forEach((c, i) => c.setAttribute('cy', p2[i][1]));
+    dots.forEach((c, i) => c.setAttribute('class', 'seam ' + (m >= 0.15 + i * 0.07 ? smoothed : imported).seams[i].verdict));
+    rows.forEach((r, title) => {
+      const a = at0.get(title), b = at1.get(title);
+      r.style.transform = 'translateY(' + lerp(a, b, k) * ROW + 'px)';
+      r.style.zIndex = m > 0 && m < 1 ? 1 + Math.abs(b - a) : 1; // long moves pass over short ones
+    });
+    scoreEl.textContent = Math.round(lerp(imported.stats.score, smoothed.stats.score, k));
+    if (m > 0 && lastM === 0) { btn.classList.add('press'); setTimeout(() => btn.classList.remove('press'), 180); }
+    lastM = m;
+    if ((m >= 0.5) !== half) { half = m >= 0.5; fill(half ? smoothed : imported, true); btn.setAttribute('aria-pressed', half); }
+  }
+
+  /* keys view: the smoothed path drawn move by move */
+  const tw = document.getElementById('twheel');
+  const rad = (k) => ((k * 30 - 90) * Math.PI) / 180;
+  const kpos = (key) => { const num = parseInt(key, 10), r = key.endsWith('A') ? 134 : 170; return [r * Math.cos(rad(num)), r * Math.sin(rad(num))]; };
+  const usedK = new Set(smoothed.tracks.map((t) => t.key));
+  for (const ring of ['A', 'B']) for (let num = 1; num <= 12; num++) {
+    const r0 = ring === 'A' ? 86 : 148, r1 = ring === 'A' ? 148 : 214, a0 = rad(num) - Math.PI / 12, a1 = rad(num) + Math.PI / 12;
+    const pp = (r, a) => (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1);
+    el('path', { class: 'tcell' + (usedK.has(num + ring) ? ' used' : ''), d: 'M' + pp(r0, a0) + ' L' + pp(r1, a0) + ' A' + r1 + ',' + r1 + ' 0 0 1 ' + pp(r1, a1) + ' L' + pp(r0, a1) + ' A' + r0 + ',' + r0 + ' 0 0 0 ' + pp(r0, a0) + 'Z' }, tw);
+    const lr = ring === 'A' ? 104 : 196;
+    el('text', { class: 'tclbl', x: (lr * Math.cos(rad(num))).toFixed(1), y: (lr * Math.sin(rad(num))).toFixed(1) }, tw).textContent = num + ring;
+  }
+  const kg = el('g', {}, tw), kng = el('g', {}, tw);
+  const kl = smoothed.seams.map((sm, i) => {
+    const [x1, y1] = kpos(smoothed.tracks[i].key), [x2, y2] = kpos(smoothed.tracks[i + 1].key), len = Math.max(1, Math.hypot(x2 - x1, y2 - y1));
+    const ln = el('line', { class: 'tmv ' + sm.verdict, x1, y1, x2, y2 }, kg);
+    ln.style.strokeDasharray = len + ' ' + (len * 2 + 4); // gap longer than the line, so an undrawn move leaves no round-cap dot
+    return [ln, len];
+  });
+  const kn = smoothed.tracks.map((t) => { const [x, y] = kpos(t.key); return el('circle', { class: 'tnode', cx: x, cy: y, r: 5.5 }, kng); });
+  const kmoves = document.getElementById('kmoves');
+  smoothed.seams.forEach((sm, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="key"></span><em>→</em><span class="key"></span><span class="kt"></span>';
+    li.children[0].textContent = smoothed.tracks[i].key; li.children[2].textContent = smoothed.tracks[i + 1].key; li.children[3].textContent = sm.key;
+    kmoves.appendChild(li);
+  });
+  const kli = [...kmoves.children];
+  function keys(k) {
+    const f = k * 11;
+    kl.forEach(([ln, len], i) => (ln.style.strokeDashoffset = len * (1 - clamp(f - i))));
+    kn.forEach((c, j) => (c.style.opacity = j === 0 || f >= j - 0.15 ? 1 : 0));
+    kli.forEach((li, i) => li.classList.toggle('on', f >= i + 0.85));
+  }
+
+  /* flow view */
+  const fgrid = document.getElementById('fgrid');
+  const fc = smoothed.tracks.map((t, i) => {
+    const c = document.createElement('div'), sm = smoothed.seams[i];
+    c.className = 'tcard';
+    c.innerHTML = '<b></b><div></div><span></span>' + (sm ? '<span class="badge"><i class="dot ' + sm.verdict + '"></i>' + sm.score + '</span>' : '');
+    c.querySelector('b').textContent = t.key;
+    c.querySelector('div').textContent = t.title;
+    c.querySelector('span').textContent = t.bpm + ' BPM, energy ' + t.energy;
+    fgrid.appendChild(c);
+    return c;
+  });
+  function flow(k) {
+    fc.forEach((c, i) => { const v = reduced ? 1 : clamp(k * 2 - i * 0.08); c.style.opacity = v; c.style.transform = 'translateY(' + (1 - ease.out(v)) * 16 + 'px)'; });
+  }
+
+  /* player bar: the blend plays as you scroll */
+  const pbar = document.getElementById('tpbar'), tws = [...pbar.querySelectorAll('.tw')], tclock = document.getElementById('tclock'), tIcon = document.getElementById('tIcon');
+  let ts = 5; const trnd = () => ((ts = (ts * 16807) % 2147483647) / 2147483647);
+  tws.forEach((w, wi) => {
+    const html = Array.from({ length: 96 }, (_, i) => {
+      const env = wi === 0 ? (i > 76 ? (96 - i) / 20 : 1) : (i < 14 ? (i + 3) / 17 : 1); // outro thins out, intro builds
+      return '<i style="height:' + Math.max(8, Math.round(Math.min(1, 0.3 + trnd() * 0.4 + (i % 4 === 0 ? 0.3 : 0)) * env * 100)) + '%"></i>';
+    }).join('');
+    w.querySelector('.b').innerHTML = html; w.querySelector('.l').innerHTML = html;
+  });
+  function hear(show, v) {
+    pbar.style.transform = 'translateY(' + (1 - ease.out(show)) * 100 + '%)';
+    fc[3].classList.toggle('hl', show > 0.5); fc[4].classList.toggle('hl', show > 0.5);
+    tws[0].style.setProperty('--p', 0.5 + v * 0.5); tws[1].style.setProperty('--p', v * 0.5); // out plays its last half, in its first
+    tclock.textContent = '0:' + String(Math.round(v * 32)).padStart(2, '0') + ' / 0:32';
+    tIcon.setAttribute('d', v > 0 && v < 1 ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4 2.5v11l9-5.5z');
+  }
+
+  /* views, segmented control */
+  const views = [...win.querySelectorAll('.view')], seg = document.getElementById('tseg'), pill = seg.querySelector('.pill');
+  let view = null;
+  function setView(v) {
+    if (v === view) return;
+    view = v;
+    views.forEach((x) => x.classList.toggle('on', x.dataset.v === v));
+    seg.querySelectorAll('span').forEach((s) => s.classList.toggle('on', s.dataset.v === v));
+    const s = seg.querySelector('[data-v="' + v + '"]');
+    pill.style.width = s.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + s.offsetLeft + 'px)';
+  }
+
+  /* camera */
+  let fit = 1, narrow = false, queued = false;
+  const measure = () => {
+    narrow = innerWidth <= 860;
+    const W = rig.clientWidth, H = rig.clientHeight, ww = win.offsetWidth, wh = win.offsetHeight;
+    fit = narrow ? Math.min((W * 0.92) / ww, (H * 0.92) / wh) : Math.min((W * 0.58) / ww, (H * 0.8) / wh, 1);
+  };
+  const pose = (i) => ({ tx: narrow ? 0 : SIDE[i] * 0.19, ry: SIDE[i] * (narrow ? 5 : 12) });
+  function render() {
+    queued = false;
+    const r = tour.getBoundingClientRect(), stageH = innerHeight - 52;
+    const e = clamp(1 - (r.top - 52) / stageH), p = clamp((52 - r.top) / (r.height - stageH));
+    let i = 0;
+    while (i < 5 && p >= BND[i + 1]) i++;
+    let tx = pose(0).tx, ry = pose(0).ry, dip = 0;
+    for (let j = 1; j < 6; j++) {
+      const k = ease.inOut(span(p, BND[j] - 0.03, BND[j] + 0.03));
+      if (k > 0) { tx = lerp(pose(j - 1).tx, pose(j).tx, k); ry = lerp(pose(j - 1).ry, pose(j).ry, k); dip = Math.max(dip, Math.sin(Math.PI * k)); }
+    }
+    let rx = 4 + 8 * dip, s = 1 - 0.08 * dip;
+    if (e < 1) { const g = span(e, 0.5, 1); tx *= g; ry *= g; rx = lerp(26, 4, e); s *= lerp(0.88, 1, e); } // rising into place
+    if (reduced) { rx = 0; ry = 0; s = 1; }
+    win.style.transform = 'translate3d(' + tx * rig.clientWidth + 'px,0,0) rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(' + fit * s + ')';
+    caps.forEach((c, j) => c.classList.toggle('on', e > 0.92 && j === i));
+    setView(p < BND[3] ? 'arc' : p < BND[4] ? 'keys' : 'flow');
+    arc(span(p, 0.19, 0.33));
+    keys(span(p, 0.51, 0.62));
+    flow(span(p, 0.645, 0.71));
+    hear(span(p, 0.79, 0.82), span(p, 0.83, 0.97));
+  }
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(render); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', () => { measure(); onScroll(); });
+  // the button jumps the scroll to the fixed set, or back
+  btn.addEventListener('click', () => { const r = tour.getBoundingClientRect(), range = r.height - (innerHeight - 52); scrollTo({ top: scrollY + r.top - 52 + (half ? 0.04 : 0.345) * range }); });
+  measure(); setView('arc'); render();
+}
+
+/* transition preview */
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+document.querySelectorAll('.wave').forEach((w, wi) => {
+  const bars = Array.from({ length: 140 }, (_, i) => {
+    const kick = i % 4 === 0 ? 0.32 : 0, body = 0.28 + rnd() * 0.4 + kick;
+    const env = wi === 0 ? (i > 110 ? (140 - i) / 30 : 1) : (i < 20 ? (i + 4) / 24 : 1); // outro thins out, intro builds
+    return Math.min(1, body) * env;
+  });
+  const html = bars.map((h) => '<i style="height:' + Math.max(6, Math.round(h * 100)) + '%"></i>').join('');
+  w.querySelector('.bars').innerHTML = html; w.querySelector('.lit').innerHTML = html;
+});
+const outW = document.querySelector('.wave.out'), inW = document.querySelector('.wave.in'), waves = document.getElementById('waves');
+outW.insertAdjacentHTML('beforeend', '<span class="ph"></span>'); inW.insertAdjacentHTML('beforeend', '<span class="ph"></span>');
+const play = document.getElementById('play'), icon = document.getElementById('playIcon'), clock = document.getElementById('clock'), xf = document.querySelector('.xf');
+const LEN = 16000; // demo runs 16 s for a 32-bar blend at 2x
+let t = 0.42, raf = 0, playing = false;
+function setT(v) {
+  t = v;
+  // out deck plays its last half, in deck plays its first half, so the blend is the shared middle
+  const xo = 0.5 + v * 0.5, xi = v * 0.5;
+  outW.style.setProperty('--p', xo); outW.querySelector('.ph').style.setProperty('--x', xo);
+  inW.style.setProperty('--p', xi); inW.querySelector('.ph').style.setProperty('--x', xi);
+  outW.style.setProperty('--q', v); xf.style.setProperty('--q', v);
+  const s = Math.round(v * 32); clock.textContent = '0:' + String(s).padStart(2, '0') + ' / 0:32';
+}
+play.addEventListener('click', () => {
+  playing = !playing;
+  icon.setAttribute('d', playing ? 'M4 2.5h3v11H4zM9 2.5h3v11H9z' : 'M4 2.5v11l9-5.5z');
+  play.setAttribute('aria-label', playing ? 'Pause' : 'Preview the blend');
+  cancelAnimationFrame(raf);
+  if (!playing) return;
+  if (t >= 1) t = 0;
+  const start = performance.now() - t * LEN;
+  const tick = (now) => { const v = Math.min(1, (now - start) / LEN); setT(v); if (v < 1) raf = requestAnimationFrame(tick); else { playing = false; icon.setAttribute('d', 'M4 2.5v11l9-5.5z'); } };
+  raf = requestAnimationFrame(tick);
+});
+setT(t);
+
+
+/* camelot wheel */
+const wheel = document.getElementById('wheel');
+const R = { a: [86, 148], b: [148, 214] }, rad = (n) => ((n * 30 - 90) * Math.PI) / 180;
+const pos = (key) => { const num = parseInt(key, 10), r = key.endsWith('A') ? 134 : 170; return [r * Math.cos(rad(num)), r * Math.sin(rad(num))]; };
+const used = new Set(imported.tracks.map((t) => t.key));
+for (const ring of ['A', 'B']) for (let num = 1; num <= 12; num++) {
+  const [r0, r1] = ring === 'A' ? R.a : R.b, a0 = rad(num) - Math.PI / 12, a1 = rad(num) + Math.PI / 12;
+  const p = (r, a) => (r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1);
+  el('path', { class: 'cell' + (used.has(num + ring) ? ' used' : ''), d: 'M' + p(r0, a0) + ' L' + p(r1, a0) + ' A' + r1 + ',' + r1 + ' 0 0 1 ' + p(r1, a1) + ' L' + p(r0, a1) + ' A' + r0 + ',' + r0 + ' 0 0 0 ' + p(r0, a0) + 'Z' }, wheel);
+  const lr = ring === 'A' ? 104 : 196, [lx, ly] = [lr * Math.cos(rad(num)), lr * Math.sin(rad(num))];
+  el('text', { class: 'clbl', x: lx.toFixed(1), y: ly.toFixed(1) }, wheel).textContent = num + ring;
+}
+const moves = el('g', {}, wheel), nodes = el('g', {}, wheel);
+const wstat = document.getElementById('wstat'), wstatl = document.getElementById('wstatl'), seg = document.getElementById('seg');
+function drawKeys(which, animate) {
+  const s = which === 'after' ? smoothed : imported;
+  moves.innerHTML = ''; nodes.innerHTML = '';
+  s.seams.forEach((sm, i) => {
+    const [x1, y1] = pos(s.tracks[i].key), [x2, y2] = pos(s.tracks[i + 1].key);
+    const ln = el('line', { class: 'mv ' + sm.verdict, x1, y1, x2, y2 }, moves);
+    if (animate && !reduced) {
+      const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+      ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len;
+      ln.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 260, delay: i * 70, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'forwards' });
+    }
+  });
+  [...new Set(s.tracks.map((t) => t.key))].forEach((k) => { const [x, y] = pos(k); el('circle', { class: 'node', cx: x, cy: y, r: 5 }, nodes); });
+  const clashes = s.stats.clashes, set = () => { wstat.textContent = clashes; wstatl.textContent = clashes === 1 ? 'key clash in 11 moves' : 'key clashes in 11 moves'; };
+  if (!animate || reduced) return set();
+  [wstat, wstatl].forEach((x) => x.classList.add('swap'));
+  setTimeout(() => { set(); [wstat, wstatl].forEach((x) => x.classList.remove('swap')); }, 200);
+}
+seg.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+  seg.dataset.v = b.dataset.v;
+  seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  drawKeys(b.dataset.v, true);
+});
+drawKeys('before', false);
+</script>
+</body>
+</html>
